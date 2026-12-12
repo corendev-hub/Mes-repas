@@ -1,0 +1,77 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qu’est-ce qu’on mange ?</title><style>body{font:17px system-ui;background:#f7f5ef;color:#252b25;max-width:680px;margin:auto;padding:18px}h1{font-size:28px}button,input,select{font:inherit;padding:12px;border:1px solid #ccc;border-radius:10px;background:white}button{cursor:pointer}nav{display:flex;gap:8px;flex-wrap:wrap}nav button,.primary{background:#285b46;color:white;border:0}section,article{background:white;border-radius:14px;padding:15px;margin:12px 0}label{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #eee}label input{width:22px;height:22px;accent-color:#285b46}label:has(input:checked){text-decoration:line-through;color:#888}small{color:#666}#search{width:90%}a{color:#285b46}h3{margin:8px 0}</style><h1>Qu’est-ce qu’on mange ?</h1><p>Le carnet de Corentin</p><nav><button onclick="show('courses')">Courses</button><button onclick="show('repas')">Repas</button><button onclick="show('favoris')">Favoris</button></nav><main id="main"></main><script>
+const groups={'Féculents':['Spaghetti — 500 g','Penne — 500 g','Riz — 500 g','Semoule — 500 g','Nouilles asiatiques — 250 g','Farine','Chapelure','Pommes de terre — 1 kg'],'Épicerie':['Tomates concassées — 3 boîtes','Coulis de tomate — 2 briques','Concentré de tomate','Bouillon de bœuf','Bouillon de volaille','Huile d’olive','Huile neutre','Sel','Poivre','Herbes de Provence','Thym et laurier','Basilic','Sauce soja','Vin rouge','Vin blanc','Ketchup'],'Légumes':['Ail','Oignons','Échalotes','Carottes — 500 g','Courgettes — 2','Poireaux — 2','Persil','Coriandre','Citron'],'Frigo':['Beurre demi-sel','Crème fraîche','Œufs — 6','Jambon blanc','Lardons','Viande hachée','Filets de poulet','Gnocchis ou raviolis','Pâte brisée','Lait entier'],'Congélateur':['Steaks hachés','Poisson pané','Nems au porc','Portions maison'],'Pain et collations':['Baguette','Pain de mie','Brioche','Confiture','Miel','Nutella','Chocolat au lait','Raisins secs','Bananes','Fruits de saison','Compotes','Mousse au chocolat ou crème brûlée']};
+const data=`Pâtes à l’ail et huile d’olive|15|1
+Pâtes au beurre demi-sel|10
+Pâtes carbonara sans fromage|15|1
+Pâtes crème et lardons|15|1
+Pâtes tomate basilic|15|1
+Raviolis à la viande|10
+Gnocchis tomate|10
+Steak haché et œuf|10
+Omelette aux lardons|10
+Œufs coque et mouillettes|10
+Œufs brouillés et jambon|10
+Galette jambon œuf|10
+Sandwich jambon-beurre|5|1
+Croque-monsieur sans fromage|10
+Nems au porc|15|1
+Nuggets|15
+Riz au jus de viande|15
+Spaghetti bolognaise|25|1
+Pâtes ail et viande hachée|20|1
+Pâtes champignons crème|20
+Boulettes de bœuf tomate|30|1
+Riz cantonais|20
+Riz sauté poulet|25
+Nouilles sautées poulet|20
+Bœuf aux oignons chinois|25
+Steak frites|25
+Poisson pané purée|25
+Saucisse purée|25
+Escalope milanaise|25|1
+Poulet citron|25
+Poulet crème|25
+Magret de canard|25
+Hamburger sans fromage|20
+Œufs cocotte|20
+Keftas semoule|25
+Brochettes|25
+Raviolis chinois|20
+Boulettes suédoises|30
+Bœuf Stroganoff|30
+Moules frites|30
+Filet mignon crème|40
+Rôti de porc|60
+Poulet rôti|60
+Confit de canard pommes de terre|35
+Tomates farcies|50
+Courgettes farcies|50
+Quiche lorraine sans fromage|45|1
+Hachis parmentier sans fromage|45|1
+Parmentier de canard|45|1
+Lasagnes sans fromage|60
+Pizza sans fromage|45
+Couscous sans pois chiches|90|1
+Choucroute|60|1
+Blanquette de veau|100
+Bœuf bourguignon|180|1
+Pot-au-feu|180|1
+Daube de bœuf|180|1
+Bœuf aux carottes|120|1
+Coq au vin|120
+Lapin en sauce|90
+Osso buco|120
+Tajine de poulet|60
+Tajine agneau pruneaux|90
+Phở au bœuf|120|1
+Ramen au porc|60
+Escalope veau échalote|20
+Steak sauce poivre riz|20
+Poulet herbes de Provence|30
+Pâtes boulettes de porc|30
+Saucisses tomate|30
+Émincé porc crème|25
+Pommes de terre jambon œufs|25
+Saint-Jacques beurre citron riz|25
+Feuilleté saucisse|25
+Pâtes au jus de rôti|15`.split('\n').map(x=>x.split('|'));let checked={},stars={};try{checked=JSON.parse(localStorage.getItem('courses')||'{}');stars=JSON.parse(localStorage.getItem('stars')||'{}')}catch(e){}function save(){try{localStorage.setItem('courses',JSON.stringify(checked));localStorage.setItem('stars',JSON.stringify(stars))}catch(e){}}let mode='courses';function show(m){mode=m;if(m==='courses'){main.innerHTML='<section><button onclick="checked={};save();show(mode)">Réinitialiser</button> <button onclick="copyList()">Copier les courses restantes</button></section>'+Object.entries(groups).map(([g,items])=>'<section><h3>'+g+'</h3>'+items.map(x=>'<label><input type="checkbox" '+(checked[x]?'checked':'')+' onchange="checked[this.dataset.item]=this.checked;save()" data-item="'+x+'">'+x+'</label>').join('')+'</section>').join('')}else{main.innerHTML='<section><input id="search" placeholder="Rechercher un plat" oninput="render()"><p><select id="time" onchange="render()"><option value="999">Toutes les durées</option><option value="15">15 min maximum</option><option value="30">30 min maximum</option></select></p><button class="primary" onclick="pick()">Choisir au hasard</button><div id="choice"></div></section><div id="results"></div>';render()}}function copyList(){const s=Object.entries(groups).map(([g,a])=>g+'\n'+a.filter(x=>!checked[x]).join('\n')).join('\n\n');navigator.clipboard?.writeText(s).catch(()=>prompt('Copier la liste',s));if(!navigator.clipboard)prompt('Copier la liste',s)}function fav(m){return stars[m[0]]??(m[2]==='1')}function filtered(){return data.filter(m=>+m[1]<=+time.value&&m[0].toLowerCase().includes(search.value.toLowerCase())&&(mode!=='favoris'||fav(m)))}function recipe(m){return 'https://chatgpt.com/?q='+encodeURIComponent('Donne-moi la recette de '+m[0]+' pour une personne, sans fromage, avec plaques, micro-ondes, air fryer ou cocotte en fonte. Je préfère les saveurs douces.')}function card(m){let i=data.indexOf(m);return '<article><h3>'+m[0]+'</h3><small>'+m[1]+' min environ</small><p><button onclick="stars[data['+i+'][0]]=!fav(data['+i+']);save();render()">'+(fav(m)?'♥':'♡')+'</button> <a href="'+recipe(m)+'" target="_blank">Demander la recette</a></p></article>'}function render(){results.innerHTML=filtered().map(card).join('')||'Aucun plat correspondant.'}function pick(){let a=filtered();choice.innerHTML=a.length?card(a[Math.floor(Math.random()*a.length)]):'Aucun plat correspondant.'}show('courses');</script></html>
