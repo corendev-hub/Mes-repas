@@ -1,77 +1,46 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qu’est-ce qu’on mange ?</title><style>body{font:17px system-ui;background:#f7f5ef;color:#252b25;max-width:680px;margin:auto;padding:18px}h1{font-size:28px}button,input,select{font:inherit;padding:12px;border:1px solid #ccc;border-radius:10px;background:white}button{cursor:pointer}nav{display:flex;gap:8px;flex-wrap:wrap}nav button,.primary{background:#285b46;color:white;border:0}section,article{background:white;border-radius:14px;padding:15px;margin:12px 0}label{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #eee}label input{width:22px;height:22px;accent-color:#285b46}label:has(input:checked){text-decoration:line-through;color:#888}small{color:#666}#search{width:90%}a{color:#285b46}h3{margin:8px 0}</style><body><h1>Qu’est-ce qu’on mange ?</h1><p>Le carnet de Corentin</p><nav><button onclick="showPage('courses')">Courses</button><button onclick="showPage('repas')">Repas</button><button onclick="showPage('favoris')">Favoris</button></nav><main id="main"></main><script>
-const groups={'Féculents':['Spaghetti — 500 g','Penne — 500 g','Riz — 500 g','Semoule — 500 g','Nouilles asiatiques — 250 g','Farine','Chapelure','Pommes de terre — 1 kg'],'Épicerie':['Tomates concassées — 3 boîtes','Coulis de tomate — 2 briques','Concentré de tomate','Bouillon de bœuf','Bouillon de volaille','Huile d’olive','Huile neutre','Sel','Poivre','Herbes de Provence','Thym et laurier','Basilic','Sauce soja','Vin rouge','Vin blanc','Ketchup'],'Légumes':['Ail','Oignons','Échalotes','Carottes — 500 g','Courgettes — 2','Poireaux — 2','Persil','Coriandre','Citron'],'Frigo':['Beurre demi-sel','Crème fraîche','Œufs — 6','Jambon blanc','Lardons','Viande hachée','Filets de poulet','Gnocchis ou raviolis','Pâte brisée','Lait entier'],'Congélateur':['Steaks hachés','Poisson pané','Nems au porc','Portions maison'],'Pain et collations':['Baguette','Pain de mie','Brioche','Confiture','Miel','Nutella','Chocolat au lait','Raisins secs','Bananes','Fruits de saison','Compotes','Mousse au chocolat ou crème brûlée']};
-const data=`Pâtes à l’ail et huile d’olive|15|1
-Pâtes au beurre demi-sel|10
-Pâtes carbonara sans fromage|15|1
-Pâtes crème et lardons|15|1
-Pâtes tomate basilic|15|1
-Raviolis à la viande|10
-Gnocchis tomate|10
-Steak haché et œuf|10
-Omelette aux lardons|10
-Œufs coque et mouillettes|10
-Œufs brouillés et jambon|10
-Galette jambon œuf|10
-Sandwich jambon-beurre|5|1
-Croque-monsieur sans fromage|10
-Nems au porc|15|1
-Nuggets|15
-Riz au jus de viande|15
-Spaghetti bolognaise|25|1
-Pâtes ail et viande hachée|20|1
-Pâtes champignons crème|20
-Boulettes de bœuf tomate|30|1
-Riz cantonais|20
-Riz sauté poulet|25
-Nouilles sautées poulet|20
-Bœuf aux oignons chinois|25
-Steak frites|25
-Poisson pané purée|25
-Saucisse purée|25
-Escalope milanaise|25|1
-Poulet citron|25
-Poulet crème|25
-Magret de canard|25
-Hamburger sans fromage|20
-Œufs cocotte|20
-Keftas semoule|25
-Brochettes|25
-Raviolis chinois|20
-Boulettes suédoises|30
-Bœuf Stroganoff|30
-Moules frites|30
-Filet mignon crème|40
-Rôti de porc|60
-Poulet rôti|60
-Confit de canard pommes de terre|35
-Tomates farcies|50
-Courgettes farcies|50
-Quiche lorraine sans fromage|45|1
-Hachis parmentier sans fromage|45|1
-Parmentier de canard|45|1
-Lasagnes sans fromage|60
-Pizza sans fromage|45
-Couscous sans pois chiches|90|1
-Choucroute|60|1
-Blanquette de veau|100
-Bœuf bourguignon|180|1
-Pot-au-feu|180|1
-Daube de bœuf|180|1
-Bœuf aux carottes|120|1
-Coq au vin|120
-Lapin en sauce|90
-Osso buco|120
-Tajine de poulet|60
-Tajine agneau pruneaux|90
-Phở au bœuf|120|1
-Ramen au porc|60
-Escalope veau échalote|20
-Steak sauce poivre riz|20
-Poulet herbes de Provence|30
-Pâtes boulettes de porc|30
-Saucisses tomate|30
-Émincé porc crème|25
-Pommes de terre jambon œufs|25
-Saint-Jacques beurre citron riz|25
-Feuilleté saucisse|25
-Pâtes au jus de rôti|15`.split('\n').map(x=>x.split('|'));let checked={},stars={};try{checked=JSON.parse(localStorage.getItem('courses')||'{}');stars=JSON.parse(localStorage.getItem('stars')||'{}')}catch(e){}function save(){try{localStorage.setItem('courses',JSON.stringify(checked));localStorage.setItem('stars',JSON.stringify(stars))}catch(e){}}let mode='courses';function showPage(m){mode=m;if(m==='courses'){document.getElementById('main').innerHTML='<section><button onclick="checked={};save();showPage(mode)">Réinitialiser</button> <button onclick="copyList()">Copier les courses restantes</button></section>'+Object.entries(groups).map(([g,items])=>'<section><h3>'+g+'</h3>'+items.map(x=>'<label><input type="checkbox" '+(checked[x]?'checked':'')+' onchange="checked[this.dataset.item]=this.checked;save()" data-item="'+x+'">'+x+'</label>').join('')+'</section>').join('')}else{document.getElementById('main').innerHTML='<section><input id="search" placeholder="Rechercher un plat" oninput="render()"><p><select id="time" onchange="render()"><option value="999">Toutes les durées</option><option value="15">15 min maximum</option><option value="30">30 min maximum</option></select></p><button class="primary" onclick="pick()">Choisir au hasard</button><div id="choice"></div></section><div id="results"></div>';render()}}function copyList(){const s=Object.entries(groups).map(([g,a])=>g+'\n'+a.filter(x=>!checked[x]).join('\n')).join('\n\n');navigator.clipboard?.writeText(s).catch(()=>prompt('Copier la liste',s));if(!navigator.clipboard)prompt('Copier la liste',s)}function fav(m){return stars[m[0]]??(m[2]==='1')}function filtered(){return data.filter(m=>+m[1]<=+document.getElementById('time').value&&m[0].toLowerCase().includes(document.getElementById('search').value.toLowerCase())&&(mode!=='favoris'||fav(m)))}function recipe(m){return 'https://chatgpt.com/?q='+encodeURIComponent('Donne-moi la recette de '+m[0]+' pour une personne, sans fromage, avec plaques, micro-ondes, air fryer ou cocotte en fonte. Je préfère les saveurs douces.')}function card(m){let i=data.indexOf(m);return '<article><h3>'+m[0]+'</h3><small>'+m[1]+' min environ</small><p><button onclick="stars[data['+i+'][0]]=!fav(data['+i+']);save();render()">'+(fav(m)?'♥':'♡')+'</button> <a href="'+recipe(m)+'" target="_blank">Demander la recette</a></p></article>'}function render(){document.getElementById('results').innerHTML=filtered().map(card).join('')||'Aucun plat correspondant.'}function pick(){let a=filtered();document.getElementById('choice').innerHTML=a.length?card(a[Math.floor(Math.random()*a.length)]):'Aucun plat correspondant.'}showPage('courses');</script></body></html>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#285b46"><title>On mange quoi ?</title><link rel="manifest" href="manifest.json"><style>
+*{box-sizing:border-box}body{font:16px system-ui;background:#f5f3ed;color:#24342b;max-width:780px;margin:auto;padding:20px 16px 100px}h1{font-size:32px;margin:12px 0}h2{font-size:23px}h3{margin:0 0 8px}button,input,select,textarea{font:inherit;border:1px solid #c9d2c9;border-radius:12px;padding:12px;background:white;color:inherit}button{cursor:pointer}button.primary,button.active{background:#285b46;color:white;border-color:#285b46}section,article{background:white;border:1px solid #e1e4dc;border-radius:18px;padding:16px;margin:12px 0}nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:center;gap:4px;padding:10px 4px;box-shadow:0 -3px 20px #0001}nav button{font-size:12px;padding:10px 8px;flex:1;max-width:140px;border:0}nav span{display:block;font-size:21px}small{color:#66746a}label{display:block;padding:8px 0}input[type=checkbox]{accent-color:#285b46;width:20px;height:20px;vertical-align:middle}input:not([type=checkbox]),textarea,select{max-width:100%}textarea{width:100%;min-height:90px}.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tiles button{text-align:left;min-height:85px;font-weight:600}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{max-width:100%}.grow{flex:1}.muted{color:#66746a}.danger{color:#a32b2b}dialog{border:0;border-radius:18px;max-width:95vw;width:650px;max-height:90vh;overflow:auto;padding:20px}dialog::backdrop{background:#0007}body.dark{background:#19251f;color:#e4ece5}body.dark section,body.dark article,body.dark nav,body.dark button:not(.primary):not(.active),body.dark input,body.dark select,body.dark textarea,body.dark dialog{background:#293a30;color:#e4ece5;border-color:#52665a}
+</style></head><body><header><small>MON CARNET DE CUISINE · V2</small><h1>On mange quoi ?</h1></header><main id="main"><p>Chargement du carnet…</p></main><nav id="nav"></nav><dialog id="modal"></dialog><script src="recipes.js"></script><script>
+"use strict";
+const $=id=>document.getElementById(id), main=$('main'), modal=$('modal');
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function read(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}
+let s=read('repasV2',{custom:[],edits:{},hidden:[],stock:{},extra:[],removed:[],shopping:[],checked:read('courses',{}),stars:read('stars',{}),people:1,partner:'',dark:false,notes:{},leftovers:[]});
+function save(){try{localStorage.setItem('repasV2',JSON.stringify(s))}catch(e){alert('Impossible de sauvegarder sur cet appareil.')} }
+const original=data.map((m,i)=>({id:'r'+i,name:m[0],time:+m[1],fav:m[2]==='1',ingredients:recipeLines[i].split('|')[0].split(';'),steps:recipeLines[i].split('|')[1],base:1}));
+const discover=[
+['Carbonnade flamande',150,'250 g bœuf à mijoter;150 ml bière brune;1 oignon;1 tranche pain d’épices','Dorer le bœuf et l’oignon, ajouter bière et pain d’épices. Mijoter à couvert 2 h.'],
+['Escalope viennoise',25,'180 g escalope de veau;1 œuf;50 g chapelure;30 g farine;1 citron','Paner dans farine, œuf et chapelure, dorer à la poêle et servir avec citron.'],
+['Goulash doux',120,'250 g bœuf à mijoter;1 oignon;200 g tomates concassées;250 g pommes de terre','Dorer viande et oignon, ajouter tomate et eau. Mijoter 90 min puis ajouter pommes de terre.'],
+['Bœuf braisé à la bière',150,'250 g bœuf à mijoter;150 ml bière;1 carotte;1 oignon','Dorer le bœuf, ajouter légumes et bière, mijoter 2 h.'],
+['Pâtes au citron et beurre',15,'150 g pâtes;30 g beurre demi-sel;1 citron','Cuire les pâtes. Mélanger beurre, zeste, jus de citron et eau de cuisson.'],
+['Bœuf gros sel',150,'250 g bœuf à mijoter;1 carotte;1 poireau;500 ml bouillon de bœuf','Mijoter viande et légumes dans le bouillon jusqu’à tendreté. Servir avec gros sel.']
+].map((x,i)=>({id:'d'+i,name:x[0],time:x[1],ingredients:x[2].split(';'),steps:x[3],base:1,discovery:true}));
+const all=()=>[...original,...discover,...s.custom].map(r=>({...r,...s.edits[r.id]})).filter(r=>!s.hidden.includes(r.id));
+const norm=x=>String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+const item=x=>x.replace(/^\d+(?:[.,]\d+)?\s*(?:(?:g|kg|ml|cl|l|càs|càc|pièces?|gousses?|tranches?|feuilles?)\s+)?/i,'').trim();
+const key=x=>norm(item(x.split(' — ')[0]));
+const qty=(x,n)=>x.replace(/^\d+(?:[.,]\d+)?/,v=>String(Math.round(Number(v.replace(',','.'))*n*100)/100));
+const fav=r=>s.stars[r.name]??r.fav??false;
+let page='Accueil',filter='all',search='',current=null,portions=s.people;
+const btn=(label,action,cls='')=>'<button class="'+cls+'" data-act="'+esc(action)+'">'+esc(label)+'</button>';
+function navigate(p){page=p;filter='all';search='';render()}
+function render(){document.body.classList.toggle('dark',s.dark);$('nav').innerHTML=['Accueil','Recettes','Stock','Courses','Réglages'].map((p,i)=>'<button data-act="nav:'+p+'" class="'+(p===page?'active':'')+'"><span>'+['⌂','▤','▣','✓','⚙'][i]+'</span>'+p+'</button>').join('');
+if(page==='Accueil'){main.innerHTML='<section><div class="row">'+btn('Tout seul','people:1',s.people===1?'active':'')+btn('À deux','people:2',s.people===2?'active':'')+'</div><h2>'+ (s.people===2?'Que mange-t-on à deux ?':'Qu’est-ce qui te ferait plaisir ?')+'</h2><div class="tiles">'+[['J’ai la flemme','quick'],['Envie de cuisiner','cook'],['Avec ce que j’ai','stock'],['Surprends-moi','random'],['Découverte progressive','discover'],['Mes favoris','fav'],...(s.people===2?[['Dîner en amoureux','date'],['Soirée tranquille','quick'],['Cuisiner ensemble','cook']]:[])].map(x=>btn(x[0],'suggest:'+x[1])).join('')+'</div></section><div id="suggestions"></div>'+ (s.leftovers.length?'<section><h3>Restes disponibles</h3>'+s.leftovers.map((x,i)=>'<p>'+esc(x)+' '+btn('Retirer','leftremove:'+i)+'</p>').join('')+'</section>':'');}
+if(page==='Recettes'){main.innerHTML='<section><div class="row"><input class="grow" id="search" placeholder="Rechercher une recette" value="'+esc(search)+'">'+btn('+ Recette','new','primary')+'</div><p>'+btn('Toutes','filter:all',filter==='all'?'active':'')+' '+btn('Favoris','filter:fav',filter==='fav'?'active':'')+' '+btn('Découvertes','filter:discover',filter==='discover'?'active':'')+'</p></section><div id="results"></div>';results()}
+if(page==='Stock'){const names=[...new Set([...Object.values(groups).flat().map(x=>x.split(' — ')[0]),...all().flatMap(r=>r.ingredients.map(item)),...s.extra.map(x=>x.name)])].sort((a,b)=>a.localeCompare(b,'fr'));main.innerHTML='<section><h2>Mon stock</h2><small>Les produits presque vides ou épuisés apparaissent dans les courses.</small><p><input id="stocksearch" placeholder="Filtrer les produits"></p>'+btn('+ Ingrédient','ingredient')+'</section><div id="stocklist">'+names.map(x=>'<article data-stockname="'+esc(norm(x))+'"><div class="row"><strong class="grow">'+esc(x)+'</strong><select data-stock="'+esc(key(x))+'">'+[['unknown','Non renseigné'],['ok','En stock'],['low','Presque vide'],['out','Épuisé']].map(([v,l])=>'<option value="'+v+'" '+((s.stock[key(x)]||'unknown')===v?'selected':'')+'>'+l+'</option>').join('')+'</select></div></article>').join('')+'</div>'}
+if(page==='Courses'){const permanent=Object.entries(groups).map(([g,a])=>[g,a.filter(x=>!s.removed.includes(x))]);for(const x of s.extra){let g=permanent.find(y=>y[0]===x.group);if(!g){g=[x.group,[]];permanent.push(g)}g[1].push(x.name)}const missing=Object.entries(s.stock).filter(([k,v])=>v==='low'||v==='out').map(([k])=>k);main.innerHTML='<section><h2>Mes courses</h2><div class="row">'+btn('+ Produit','ingredient','primary')+btn('Copier','copy')+btn('Réinitialiser','reset')+'</div></section>'+[['À acheter', [...new Set([...s.shopping,...missing])]],...permanent].filter(x=>x[1].length).map(([g,a])=>'<section><h3>'+esc(g)+'</h3>'+a.map(x=>'<div class="row"><label class="grow"><input type="checkbox" data-check="'+esc(x)+'" '+(s.checked[x]?'checked':'')+'> '+esc(x)+'</label>'+btn('×','remove:'+x)+'</div>').join('')+'</section>').join('')}
+if(page==='Réglages'){main.innerHTML='<section><h2>Préférences</h2><label>Ingrédients à éviter en mode à deux (séparés par des virgules)</label><textarea id="partner">'+esc(s.partner)+'</textarea>'+btn('Enregistrer','partner')+' '+btn(s.dark?'Mode clair':'Mode sombre','dark')+'</section><section><h3>Sauvegarde</h3><p>Les données restent sur cet appareil.</p>'+btn('Exporter mes données','export')+' <label>Restaurer une sauvegarde <input type="file" id="import" accept=".json"></label></section>'}}
+function cards(a){return a.length?a.map(r=>'<article><div class="row"><h3 class="grow">'+esc(r.name)+'</h3>'+btn(fav(r)?'♥':'♡','fav:'+r.id)+'</div><small>'+r.time+' min · '+r.ingredients.length+' ingrédients</small><p>'+btn('Voir la recette','recipe:'+r.id,'primary')+'</p></article>').join(''):'<section>Aucune recette correspondante.</section>'}
+function results(){let a=all().filter(r=>norm(r.name).includes(norm(search))&&(filter==='fav'?fav(r):filter==='discover'?r.discovery:!r.discovery));$('results').innerHTML=cards(a)}
+function suggest(mode){let a=all().filter(r=>mode==='discover'?r.discovery:!r.discovery);if(s.people===2&&s.partner.trim()){let no=s.partner.split(',').map(norm).filter(Boolean);a=a.filter(r=>!r.ingredients.some(x=>no.some(y=>norm(x).includes(y))))}if(mode==='quick')a=a.filter(r=>r.time<=15);if(mode==='cook')a=a.filter(r=>r.time>=30);if(mode==='fav')a=a.filter(fav);if(mode==='stock')a=a.filter(r=>r.ingredients.every(x=>s.stock[key(x)]==='ok'));if(mode==='date')a=a.filter(r=>/canard|milanaise|saint-jacques|filet mignon|osso buco/i.test(r.name));a=a.map(r=>[Math.random(),r]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).slice(0,3);$('suggestions').innerHTML='<section><div class="row"><h3 class="grow">Suggestions</h3>'+btn('Autres idées','suggest:'+mode)+'</div>'+(mode==='stock'&&!a.length?'<p>Renseigne ton stock pour trouver des recettes réalisables.</p>':'')+'</section>'+cards(a)}
+function openDialog(html){modal.innerHTML=html;if(!modal.open)modal.showModal()}
+function recipe(id,keep=false){current=all().find(r=>r.id===id);if(!current)return;if(!keep)portions=s.people;let r=current;openDialog('<div class="row"><h2 class="grow">'+esc(r.name)+'</h2>'+btn('Fermer','close')+'</div><small>'+r.time+' min environ</small><div class="row"><label>Portions</label>'+[1,2,3,4].map(n=>btn(String(n),'portion:'+n,n===portions?'active':'')).join('')+'</div><h3>Ingrédients</h3>'+r.ingredients.map(x=>'<label><input type="checkbox"> '+esc(qty(x,portions/(r.base||1)))+' <small>'+ (s.stock[key(x)]==='ok'?'✓ en stock':'')+'</small></label>').join('')+'<p>'+btn('Ajouter les ingrédients manquants','missing','primary')+'</p><h3>Préparation</h3><ol>'+r.steps.split(/\n|\.\s+/).filter(Boolean).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol><label>Mes notes</label><textarea id="notes">'+esc(s.notes[r.id]||'')+'</textarea><p>'+btn('Sauvegarder les notes','notes')+' '+btn('Modifier','edit:'+id)+' '+btn('Dupliquer','duplicate:'+id)+' '+btn('Masquer','hide:'+id)+'</p><p>'+btn('Ajouter aux restes','left')+' '+btn('Minuteur','timer')+(r.discovery?' '+btn('Ajouter au carnet','adopt'):'')+'</p><div id="timers"></div>')}
+function editor(r={}){openDialog('<h2>'+ (r.id?'Modifier':'Nouvelle recette')+'</h2><label>Nom <input id="ename" value="'+esc(r.name||'')+'"></label><label>Durée (min) <input id="etime" type="number" min="1" value="'+(r.time||25)+'"></label><label>Portions de référence <input id="ebase" type="number" min="1" value="'+(r.base||1)+'"></label><label>Ingrédients (un par ligne, quantité en premier)</label><textarea id="eing">'+esc((r.ingredients||[]).join('\n'))+'</textarea><label>Préparation</label><textarea id="esteps">'+esc(r.steps||'')+'</textarea>'+btn('Enregistrer','saveRecipe:'+(r.id||''),'primary')+' '+btn('Annuler','close'))}
+let timers=[];setInterval(()=>{let box=$('timers');if(box)box.innerHTML=timers.map(t=>'<p>'+esc(t.name)+' : '+Math.max(0,Math.ceil((t.end-Date.now())/1000))+' s</p>').join('');for(let t of timers){if(!t.done&&Date.now()>=t.end){t.done=true;alert('Minuteur terminé : '+t.name)}}},1000);
+document.addEventListener('click',e=>{let b=e.target.closest('[data-act]');if(!b)return;let a=b.dataset.act,i=a.indexOf(':'),cmd=i<0?a:a.slice(0,i),v=i<0?'':a.slice(i+1);let r=all().find(x=>x.id===v);
+switch(cmd){case'nav':navigate(v);break;case'people':s.people=+v;save();render();break;case'suggest':suggest(v);break;case'filter':filter=v;render();break;case'fav':if(r){s.stars[r.name]=!fav(r);save();b.textContent=fav(r)?'♥':'♡';if(page==='Recettes'&&filter==='fav')results()}break;case'recipe':recipe(v);break;case'portion':portions=+v;recipe(current.id,true);break;case'close':modal.close();break;case'new':editor();break;case'edit':editor(r);break;case'duplicate':editor({...r,id:null,name:r.name+' (variante)'});break;case'saveRecipe':{let x={name:$('ename').value.trim(),time:+$('etime').value,base:+$('ebase').value,ingredients:$('eing').value.split('\n').map(x=>x.trim()).filter(Boolean),steps:$('esteps').value.trim()};if(!x.name||!x.steps||!x.ingredients.length||x.time<1||x.base<1){alert('Complète les champs.');break}if(v)s.edits[v]=x;else s.custom.push({...x,id:'c'+Date.now()});save();modal.close();navigate('Recettes');break}case'hide':if(confirm('Masquer cette recette ?')){s.hidden.push(v);save();modal.close();render()}break;case'adopt':s.edits[current.id]={...s.edits[current.id],discovery:false};save();modal.close();navigate('Recettes');break;case'notes':s.notes[current.id]=$('notes').value;save();alert('Notes enregistrées');break;case'missing':s.shopping=[...new Set([...s.shopping,...current.ingredients.filter(x=>s.stock[key(x)]!=='ok').map(x=>qty(x,portions/(current.base||1)))])];save();alert('Ingrédients ajoutés aux courses');break;case'ingredient':openDialog('<h2>Ajouter un produit</h2><label>Nom <input id="iname"></label><label>Rayon <input id="igroup" value="Autres"></label>'+btn('Ajouter','saveIngredient','primary')+' '+btn('Annuler','close'));break;case'saveIngredient':{let name=$('iname').value.trim();if(!name)break;s.extra.push({name,group:$('igroup').value.trim()||'Autres'});save();modal.close();render();break}case'remove':s.removed.push(v);s.extra=s.extra.filter(x=>x.name!==v);s.shopping=s.shopping.filter(x=>x!==v);if(s.stock[v])s.stock[v]='unknown';save();render();break;case'reset':s.checked={};save();render();break;case'copy':{let t=[...new Set([...s.shopping,...Object.entries(s.stock).filter(x=>['low','out'].includes(x[1])).map(x=>x[0]),...Object.values(groups).flat().filter(x=>!s.removed.includes(x)),...s.extra.map(x=>x.name)])].filter(x=>!s.checked[x]).join('\n');if(navigator.clipboard)navigator.clipboard.writeText(t).catch(()=>prompt('Copier',t));else prompt('Copier',t);break}case'partner':s.partner=$('partner').value;save();alert('Préférences enregistrées');break;case'dark':s.dark=!s.dark;save();render();break;case'export':{let url=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:'application/json'}));let a=document.createElement('a');a.href=url;a.download='mes-repas-sauvegarde.json';a.click();URL.revokeObjectURL(url);break}case'left':{let n=prompt('Nombre de portions restantes ?', '1');if(n&&+n>0){s.leftovers.push(current.name+' — '+n+' portion(s)');save();alert('Restes enregistrés')}break}case'leftremove':s.leftovers.splice(+v,1);save();render();break;case'timer':{let n=Number(prompt('Durée en minutes','10'));if(n>0&&n<=600)timers.push({name:current.name,end:Date.now()+n*60000});break}}});
+document.addEventListener('input',e=>{if(e.target.id==='search'){search=e.target.value;results()}if(e.target.id==='stocksearch'){document.querySelectorAll('[data-stockname]').forEach(x=>x.hidden=!x.dataset.stockname.includes(norm(e.target.value)))}});
+document.addEventListener('change',async e=>{let t=e.target;if(t.dataset.stock){s.stock[t.dataset.stock]=t.value;save()}if(t.dataset.check){s.checked[t.dataset.check]=t.checked;save()}if(t.id==='import'&&t.files[0]){try{let x=JSON.parse(await t.files[0].text());if(!Array.isArray(x.custom)||!x.stock||!x.stars)throw Error();if(confirm('Remplacer les données actuelles ?')){s={...s,...x};save();render()}}catch{alert('Sauvegarde invalide')}}});
+render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
